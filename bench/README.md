@@ -77,6 +77,24 @@ against **1706.16 s** with the full video VAE.
 | `H3_GPU_SAMPLER` | 0 | GPU Euler sampler |
 | `H3_PROFILE` | 0 | Enable profiling (always on via --profile) |
 
+## Strix Halo (gfx1151) — `main` 2026-12-12 (v0.21.0)
+
+Same box as below, 96 GiB VRAM carveout. Logs and the full 5 s / 15 s MI300X
+matrix replay (`tools/halo_matrix.sh`):
+[`docs/perf-runs/HALO_2026-12-12.md`](../docs/perf-runs/HALO_2026-12-12.md).
+
+| Script | DiT denoise | Process E2E | vs 2026-09-12 denoise |
+|--------|----------:|------------:|-----------------------|
+| `fox-s2.sh` | **3.6–3.7 s** | 72.3 s | 3.81 s |
+| `fox-fast.sh` | **24.5 s** | 82.5 s | 26.4 s |
+| no TR 15 s | **1805 s** | **2077.5 s** | 2167 s |
+| `fox-15s.sh` | **1151 s** | **1412.0 s** | 1373 s |
+| `fox-15s-fast.sh` | **826 s** | **1100.5 s** | 988 s |
+
+The 2026-09-12 rows predate the 2026-09-15 AdaLN fix (fox-s2 md5
+`19364c32…` → `26ab2980…`), so their output bytes differ from today's. The
+other md5s are in the ledger.
+
 ## Strix Halo (gfx1151) — `main` 2026-09-12
 
 AMD Ryzen AI MAX+ 395 / Radeon 8060S. Logs under

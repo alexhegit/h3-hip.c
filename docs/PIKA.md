@@ -96,7 +96,7 @@ expose these flags.
 
 One MI300X (gfx942), 2026-11-02. Warm page cache, default INT8, GPU
 Euler sampler, 50 layers, `--reuse 1`. Process E2E is `/usr/bin/time`
-until `h3: wrote`. Not measured on gfx1151 or gfx90a.
+until `h3: wrote`. gfx1151 is the section below; not measured on gfx90a.
 
 832×480 · 5 s, seed 42, the short starship prompt. FastH3 is the dense
 4-step adapter on the same machine the same day.
@@ -134,7 +134,24 @@ The published `fox-15s.sh` row (146.21 s) is that other recipe.
 | Pika 6-step | **137.53 s** | 98.609 s | 76.977 / 17.360 s | VAE 28.035 s | 29.628 GiB |
 | Pika + TAEH3 | **119.49 s** | 98.475 s | 76.843 / 17.321 s | TAEH3 10.063 s | 29.628 GiB |
 
-One Ref2VA smoke (832×480 · 5 s, a still reference) spent 144.8 s in
+Strix Halo (gfx1151), 2026-12-12, `a0e6ff3`, 96 GiB carveout, same MI300X
+commands, seed 42, `H3_DISK_CACHE=0`
+([`perf-runs/HALO_2026-12-12.md`](perf-runs/HALO_2026-12-12.md)):
+
+| canvas | path | E2E | denoise | SDPA / linear | video decode | peak | vs MI300X |
+|---|---|---:|---:|---|---:|---:|---:|
+| 832×480 · 5 s | Pika 6-step | 322.63 s | 195.0 s | 86.4 / 102.1 s | VAE 65.3 s | 21.2 GiB | 9.22× |
+| 832×480 · 5 s | Pika + TAEH3 | 260.50 s | 193.2 s | 85.4 / 101.3 s | TAEH3 4.9 s | 21.2 GiB | 9.08× |
+| 864×480 · 15 s | Pika 6-step | 1360.15 s | 1093.3 s | 767.7 / 306.1 s | VAE 194.2 s | 27.2 GiB | 9.89× |
+| 864×480 · 15 s | Pika + TAEH3 | 1206.69 s | 1092.8 s | 767.5 / 305.7 s | TAEH3 14.6 s | 27.2 GiB | 10.10× |
+
+Per step Pika denoise is FastH3's (5 s: 195.0 s / 6 vs 130.0 s / 4). Video
+against the same run's 50-step dense clip: 13.98 dB / 0.575 (5 s) and
+15.29 dB / 0.587 (15 s); these are different samples (see Quality). The 5 s
+md5s are `afbdccff…` and `dde297c9…`; the 15 s md5s `f51dda2f…` and
+`31fb4616…`.
+
+On the MI300X, one Ref2VA smoke (832×480 · 5 s, a still reference) spent 144.8 s in
 the existing video VAE encoder, then 17.6 s denoise and 9.7 s decode.
 That encoder cost is not a Pika-sampler number.
 

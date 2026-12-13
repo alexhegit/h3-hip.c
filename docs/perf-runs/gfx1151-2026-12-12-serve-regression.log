@@ -1,0 +1,73 @@
+=== h3-hip serve regression ===
+root=/home/amd/Repo/h3-hip.c arch=gfx1151 model=/home/amd/HF-MODELS/MiniMax-H3 port=8597 work=/tmp/h3-serve-regression
+make: 'h3' is up to date.
+=== CLI fox-s2 ===
+CLI fox-s2 md5 26ab2980c2fe10bd6d42483e7a902c36
+=== daemon ===
+ok   spaced JSON is accepted
+ok   spaced JSON keeps quality
+ok   truncated JSON -> 400
+ok   unknown mode -> 400
+ok   frames + seconds -> 400
+ok   string steps -> 400
+ok   seconds is accepted
+ok   0.9 s -> 22 frames
+ok   7000-char prompt is accepted
+ok   long-prompt job is valid JSON
+ok   832x480 is accepted
+ok   1344x768 is accepted
+ok   480x832 is accepted
+ok   over 768*1344 pixels -> 422
+ok   width not a multiple of 32 -> 422
+ok   frames over 362 -> 422
+ok   steps 1 -> 422
+ok   ref outside media_root -> 400 PATH_OUT_OF_ROOT
+ok   ref escaping with .. -> 400
+ok   missing ref -> 400
+ok   Ref2VA without refs -> 400
+ok   T2VA with keyframes -> 400
+ok   FL2VA with 3 images -> 400
+ok   FL2VA last frame only is accepted
+ok   last_frame echoed, first_frame null
+ok   unknown extra arg -> 422
+ok   missing LoRA file -> 422
+ok   token_reduction_schedule -> 422
+ok   string release_after -> 400
+ok   release_after is accepted
+ok   release_after is echoed
+ok   allowed extra args are accepted
+ok   extra args reach the job
+ok   string fasth3 -> 400
+ok   info reports the FastH3 adapter
+ok   fasth3 is accepted
+ok   fasth3 resolves the adapter
+ok   fasth3 plus --fasth3-lora -> 422
+ok   info answers while SSE and an idle socket are open
+ok   responses close the connection
+ok   cancel a queued job -> cancelled at once
+ok   cancelled job stream ends with a cancelled event
+ok   running job cancels
+ok   cancel a finished job -> 409
+ok   info reports idle_release_sec
+ok   info reports the worker cache
+ok   release on an idle daemon -> 200
+ok   release empties the cache
+ok   20-step submit
+ok   cancel during denoise stops before the last step
+ok   fox-s2 submit
+ok   SSE has progress events
+ok   SSE ends with done
+ok   done event carries the job
+ok   fox-s2 md5 matches the CLI
+ok   fox-s2 leaves the DiT cached
+ok   fox-s2 rerun submit
+ok   fox-s2 rerun done
+ok   fox-s2 cache-hit rerun md5 matches the CLI
+ok   release_after empties the cache by done
+
+0 failure(s)
+PASS serve regression (daemon fox-s2 = CLI 26ab2980c2fe10bd6d42483e7a902c36)
+
+real	2m48.925s
+user	0m48.628s
+sys	1m35.642s

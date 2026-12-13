@@ -37,6 +37,11 @@ make HIP_ARCH=gfx1151 halo-regression
 
 # --serve vs CLI fox-s2 md5 gate (any ISA; port 8597, about 100 s)
 make HIP_ARCH=gfx1201 serve-regression
+
+# gfx1151 replay of the MI300X 5 s / 15 s matrix (hours; one case at a time)
+H3_MODEL=... ./tools/halo_matrix.sh --list          # case order
+H3_MODEL=... ./tools/halo_matrix.sh --only 5s-fbc   # one case
+./tools/halo_matrix_summary.py TAG                  # Markdown table from the logs
 ```
 
 Set `H3_MODEL=/path/to/MiniMax-H3` if weights are not at the Makefile default (`/home/amd/HF-MODELS/MiniMax-H3`).
@@ -56,7 +61,8 @@ Set `H3_MODEL=/path/to/MiniMax-H3` if weights are not at the Makefile default (`
 ## Key gotchas
 
 - `H3_HIP_DEVICE=N` or `HIP_VISIBLE_DEVICES=N` selects GPU on multi-GPU boxes. Do not run two weight-streaming T2VA jobs simultaneously.
-- W7900 (gfx1100, 45 GiB usable): 1344×768 · 15 s dense is 3780 s with a warm disk cache and `H3_DISK_CACHE_DIT_INT8=1`, peak 38.5 GiB, md5 `63d83276…`. The test box needs `HIP_VISIBLE_DEVICES=0` (iGPU present), `H3_FFMPEG=/usr/bin/ffmpeg`, and the `../rocWMMA` / `../rocm-7.14-dev` header trees (no ROCm dev packages). Weight pread goes serial on rotational disks (`H3_PREAD_THREADS` overrides). gfx110x defaults to a gfx11 S^T/O^T SDPA (SDPA −13.5% at 109k tokens). It is not bit-identical to the PF kernel, because gfx11 WMMA rounds differently with swapped operands. `H3_SDPA_WMMA_T=0` restores PF (4217 s, md5 `48ab9821…`), and gfx1151 keeps PF. Lossy on the W7900: `--fbc` ~2220 s at 19.1 dB, `--sol-attn` ~2800 s at 18.0 dB, `--fasth3-lora` ~1850 s at 14.5 dB, all warm estimates. See `docs/perf-runs/W7900_MAIN_PORT_2026-11-15.md`.
+- W7900 (gfx1100, 45 GiB usable): 1344×768 · 15 s dense is 3780 s with a warm disk cache and `H3_DISK_CACHE_DIT_INT8=1`, peak 38.5 GiB, md5 `63d83276…`. The test box needs `HIP_VISIBLE_DEVICES=0` (iGPU present), `H3_FFMPEG=/usr/bin/ffmpeg`, and the `../rocWMMA` / `../rocm-7.14-dev` header trees (no ROCm dev packages). Weight pread goes serial on rotational disks (`H3_PREAD_THREADS` overrides). gfx110x defaults to a gfx11 S^T/O^T SDPA (SDPA −13.5% at 109k tokens). It is not bit-identical to the PF kernel, because gfx11 WMMA rounds differently with swapped operands. `H3_SDPA_WMMA_T=0` restores PF (4217 s, md5 `48ab9821…`), and gfx1151 keeps PF (timed 2026-12-12 with `--fbc`: `H3_SDPA_WMMA_T=1` is −4% SDPA at 5 s and −6% at 15 s, not bit-identical, so it stays opt-in). Lossy on the W7900: `--fbc` ~2220 s at 19.1 dB, `--sol-attn` ~2800 s at 18.0 dB, `--fasth3-lora` ~1850 s at 14.5 dB, all warm estimates. See `docs/perf-runs/W7900_MAIN_PORT_2026-11-15.md`.
+- gfx1151 (Strix Halo, 96 GiB carveout / 31 GiB host): fox-s2 md5 is `26ab2980…` (the old `1731f95c…` is v0.9.0). 2026-12-12 v0.21.0 matrix, all md5s reproduce earlier ledgers: 832×480 · 5 s dense 1760.7 s, `--fbc` 442.8 s, VSA + TAEH3 177.4 s; 864×480 · 15 s dense 2077.5 s, FastH3 987.1 s, VSA + TAEH3 594.8 s; Pika 5 s 322.6 s, 15 s 1360.2 s. `hip-functional` needs `Ref2VA/` on disk (it stops at the ref2va smoke otherwise). See `docs/perf-runs/HALO_2026-12-12.md`.
 - Multi-task parallelism is **not supported** on a single GPU (shared kernel state). Use `HIP_VISIBLE_DEVICES` for multi-process isolation. See `docs/DESIGN_MULTI_TASK.md`.
 - `H3_INT8_MLP=1` enables INT8 DiT on all ISAs (default is INT8 on all platforms). Set `H3_INT8_MLP=0` to use BF16.
 - `H3_INT8_HOST=1` keeps those INT8 linears in host RAM and copies one block to the GPU at a time. Same numbers as resident INT8. This is how 1344×768 fits in 32 GiB. It does not combine with `--ssd-streaming`. The parked weights sit in one pinned arena and two device slots alternate, so block N+1 copies on a second stream while block N runs (+1 slot, ~0.37 GiB). `H3_INT8_HOST_OVERLAP=0`, or a failed pinned allocation, falls back to one slot refilled after each block.

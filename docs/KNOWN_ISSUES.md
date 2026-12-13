@@ -53,7 +53,7 @@ tiles (`sdot4`) and fused MLP kernels instead of Apple hardware ops.
 
 ## KI-005: Daemon ↔ CLI fox-s2 md5 gate
 
-**Status:** gate in v0.19.0; passes on gfx1201 only so far.
+**Status:** gate in v0.19.0; passes on gfx1201 and gfx1151 (2026-12-12).
 
 [`docs/DESIGN_DHS.md`](DESIGN_DHS.md) §18.2 requires the `--serve` path to
 reproduce the CLI fox-s2 md5. `make HIP_ARCH=… serve-regression` renders
@@ -62,7 +62,9 @@ fox-s2 with the CLI, starts a daemon from the same build, and runs
 fox-s2 on a cache miss and again on a prepared-DiT cache hit with
 `release_after`, and both must match. The reference is the build's own CLI,
 so the gate works on every ISA. gfx1201: both runs `6d17f81a…`, 53 checks,
-about 100 s. Not yet run on gfx1151, gfx90a or gfx942. `--serve` stays
+about 100 s. gfx1151: both runs `26ab2980…`, 2 min 49 s
+([log](perf-runs/gfx1151-2026-12-12-serve-regression.log)). Not yet run on
+gfx90a or gfx942. `--serve` stays
 experimental until the crash and quota drills in §18.2 land too.
 
 ## KI-006: `--vsa` at 1344×768 · 15 s does not fit in 32 GiB (gfx1201)
@@ -138,9 +140,9 @@ DiT before the VAE. `H3_INT8_HOST=0` restores the old behaviour.
 |----|-------|--------|
 | P | Remaining E2E vs Metal | gfx1151 fox-s2 wall is mostly NVMe I/O. gfx90a long T2VA is still DiT SDPA. Headlines: [`PERFORMANCE.md`](PERFORMANCE.md) |
 | V | `--ref-video-audio VIDEO AUDIO` E2E clip | Same kernels as `--ref-video`; not separately showcased |
-| X | Re-verify gfx1151 / gfx90a / gfx942 after the R9700 merge | Open. Merged after runtime checks on gfx1201 only; the other ISAs were compile-checked. Changes that reach every GPU: row-chunked int32 INT8 scratch, scratch release between phases, lazy INT8 MLP workspace, SDPA K/V scratch in VRAM on discrete GPUs, and the row-chunked grouped INT8 path. Run `hip-test`, `halo-regression` (gfx1151 fox-s2 `1731f95c…`), and fox-s2 / fox-fast / 832×480 · 5 s dense md5 against each ISA's last ledger. Grouped INT8 matches the old loop bit for bit on gfx1201 only with fp contraction off; CDNA codegen of the old loop epilogue may differ. 1344×768 · 15 s outputs are expected to change on every ISA (grouped INT8 no longer falls back above 65535 rows) |
+| X | Re-verify gfx1151 / gfx90a / gfx942 after the R9700 merge | **gfx1151 done 2026-12-12** ([`HALO_2026-12-12.md`](perf-runs/HALO_2026-12-12.md)): `hip-test` and the FL2VA `hip-functional` smokes pass, fox-s2 md5 `26ab2980…` unchanged, and eight 5 s clips plus the 15 s `--fbc` clip reproduce their earlier Halo md5s. `halo_regression.sh` default md5 was stale (`1731f95c…`) and is fixed. gfx90a / gfx942 still open. Merged after runtime checks on gfx1201 only; the other ISAs were compile-checked. Changes that reach every GPU: row-chunked int32 INT8 scratch, scratch release between phases, lazy INT8 MLP workspace, SDPA K/V scratch in VRAM on discrete GPUs, and the row-chunked grouped INT8 path. Run `hip-test`, `halo-regression` (gfx1151 fox-s2 `1731f95c…`), and fox-s2 / fox-fast / 832×480 · 5 s dense md5 against each ISA's last ledger. Grouped INT8 matches the old loop bit for bit on gfx1201 only with fp contraction off; CDNA codegen of the old loop epilogue may differ. 1344×768 · 15 s outputs are expected to change on every ISA (grouped INT8 no longer falls back above 65535 rows) |
 | W | gfx1201 `--vsa` at 1344×768 · 15 s | Does not fit in 32 GiB; analysis and options in KI-006 |
-| R | gfx1201 (R9700) `hip-functional` Ref2VA smoke | Open. Every FL2VA sub-test passes; `test_hip_ref2va_smoke` needs `Ref2VA/` (`./tools/download_weights.sh --both`), not downloaded on the R9700 box |
+| R | gfx1201 (R9700) and gfx1151 `hip-functional` Ref2VA smoke | Open on both (gfx1151 checked 2026-12-12: `make hip-functional` stops at `h3_hip_ref2va_smoke` with `cannot open .../Ref2VA/text_encoder`, so `halo_regression.sh` needs `Ref2VA/` on disk too). Every FL2VA sub-test passes; `test_hip_ref2va_smoke` needs `Ref2VA/` (`./tools/download_weights.sh --both`), not downloaded on the R9700 box |
 
 ### Profiling notes (HIP)
 

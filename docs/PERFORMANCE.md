@@ -53,6 +53,38 @@ is about a third faster on every canvas. VSA + TAEH3 gains least (3–8%):
 neither its sparse attention nor TAEH3 uses the changed kernels. Only
 gfx1201 was run.
 
+## Strix Halo (gfx1151) on v0.21.0 (2026-12-12)
+
+First gfx1151 run since the R9700 / W7900 work: `a0e6ff3`, `make
+HIP_ARCH=gfx1151`, default INT8 DiT, seed 42, `H3_DISK_CACHE=0`, 96 GiB VRAM
+carveout / 31 GiB host RAM. Process E2E in seconds with the MI300X ledger
+number in parentheses. Every MP4 that has an earlier Halo ledger md5
+reproduces it. `hip-test`, the FL2VA `hip-functional` smokes, fox-s2
+(`26ab2980…`) and `make serve-regression` pass. Same-machine A/B against the
+2026-10-10 tree (`8c9108a`, same bytes): dense 15 s −14.8% E2E, SDPA −19%.
+The 2026-10 Halo ledgers used a 32 GiB carveout and are not comparable.
+Details, md5s, quality and the `H3_SDPA_WMMA_T=1` timing:
+[`perf-runs/HALO_2026-12-12.md`](perf-runs/HALO_2026-12-12.md).
+
+| path | 832×480 · 5 s | 864×480 · 15 s |
+|---|---:|---:|
+| dense | **1760.7** (166.87) | **2077.5** (213.3) |
+| `--token-reduction` | 1220.0 (127.61) | 1412.0 (146.21) |
+| TR, `--reuse 3` (`fox-15s-fast.sh`) | — | 1100.5 (117.9) |
+| `--fbc` | 442.8 (53.31) | 1259.1 (136.43) |
+| `--sol-attn` | 1489.3 (145.62) | 1601.4 (216.53) ¹ |
+| FastH3 4-step | 254.0 (30.12) | 987.1 (108.68) |
+| FastH3 + TAEH3 | 195.0 (27.72) | 805.6 (89.12) |
+| VSA | 241.1 (32.61) | 784.3 (95.06) |
+| VSA + TAEH3 | **177.4** (26.02) | **594.8** (76.72) |
+| Pika 6-step | 322.6 (34.97) | 1360.2 (137.53) |
+| Pika + TAEH3 | 260.5 (28.68) | 1206.7 (119.49) |
+
+`bench/fox-s2.sh` 72.3 s (denoise 3.7 s) and `bench/fox-fast.sh` 82.5 s
+(denoise 24.5 s) are load-bound. Halo is 6.8–10.6× MI300X on these rows.
+¹ MI300X cell is the older-binary A/B in [`SOL_ATTN.md`](SOL_ATTN.md).
+Replay with `tools/halo_matrix.sh` and `tools/halo_matrix_summary.py`.
+
 ## v0.19.0 (2026-11-10)
 
 `h3 --info` prints `h3-hip 0.19.0`. First public release with the R9700
