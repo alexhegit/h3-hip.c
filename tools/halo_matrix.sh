@@ -16,6 +16,9 @@
 #     --only A,B,...   run only these <canvas>-<case> names
 #     --list           print the case names in run order and exit
 #     --force          re-run cases that already have a log
+#     --size 1344x768  run every case on a 1344x768 canvas with H3_INT8_HOST=1
+#                      (the R9700 1344 columns' setting); 5 s cases keep the
+#                      starship prompt, 15 s cases keep the fox prompt
 #
 # Adapters (defaults match tools/download_*.sh run from the repo root):
 #   H3_FASTH3_LORA  ./FastH3-4-step-LoRA/dense-datafree/adapter_model.safetensors
@@ -32,6 +35,7 @@ TAG="$(date +%Y-%m-%d)"
 ONLY=""
 LIST=0
 FORCE=0
+SIZE=""
 LORA="${H3_FASTH3_LORA:-./FastH3-4-step-LoRA/dense-datafree/adapter_model.safetensors}"
 VSA_LORA="${H3_VSA_LORA:-./FastH3-4-step-LoRA/vsa-datafree/adapter_model.safetensors}"
 TAE="${H3_TAEH3:-./FastH3-4-step-LoRA/taeh3.safetensors}"
@@ -43,6 +47,7 @@ while [[ $# -gt 0 ]]; do
         --only) ONLY="$2"; shift ;;
         --list) LIST=1 ;;
         --force) FORCE=1 ;;
+        --size) SIZE="$2"; shift ;;
         -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
         *) echo "halo_matrix: unknown argument: $1" >&2; exit 2 ;;
     esac
@@ -121,9 +126,16 @@ for c in "${CASES[@]}"; do
         continue
     fi
     prompt="${!pvar}"
+    envs_run="$envs"
+    if [[ -n "$SIZE" ]]; then
+        W="${SIZE%x*}"; H="${SIZE#*x}"
+        canvas="${canvas/--width 832 --height 480/--width $W --height $H}"
+        canvas="${canvas/--width 864 --height 480/--width $W --height $H}"
+        envs_run="H3_INT8_HOST=1 $envs"
+    fi
     echo "=== $name: $(date '+%F %T') ==="
     # shellcheck disable=SC2086
-    env H3_DISK_CACHE=0 $envs /usr/bin/time -f 'E2E %e s' ./h3 --profile -d "$MODEL" \
+    env H3_DISK_CACHE=0 $envs_run /usr/bin/time -f 'E2E %e s' ./h3 --profile -d "$MODEL" \
         -p "$prompt" $canvas --seed 42 $extra -o "$mp4" > "$log" 2>&1
     rc=$?
     md5=$(md5sum "$mp4" 2>/dev/null | awk '{print $1}')
