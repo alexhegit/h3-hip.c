@@ -151,6 +151,19 @@ against the same run's 50-step dense clip: 13.98 dB / 0.575 (5 s) and
 md5s are `afbdccff…` and `dde297c9…`; the 15 s md5s `f51dda2f…` and
 `31fb4616…`.
 
+One Ref2VA still on the same box, 2026-12-13. The reference is a generated
+1280×720 gradient (`outputs/halo-2026-12-13/ref.jpg`), not the MI300X still,
+so the MP4 is not comparable to that smoke. `--pika-ref-lora` with the
+Ref2VA adapter, the starship prompt, 832×480 · 5 s, seed 42:
+
+| E2E | denoise | SDPA / linear | video encode | video decode | md5 |
+|---:|---:|---|---:|---:|---|
+| 339.68 s | 208.1 s | 94.6 / 106.8 s | VAE encoder 3.5 s | VAE 64.6 s | `db53eb6f…` |
+
+Denoise is the FL2VA Pika 6-step time plus the reference tokens. The video
+VAE encoder phase is one still, not the 144.8 s MI300X figure below.
+Log: [`perf-runs/gfx1151-2026-12-13-5s-pika-ref.log`](perf-runs/gfx1151-2026-12-13-5s-pika-ref.log).
+
 On the MI300X, one Ref2VA smoke (832×480 · 5 s, a still reference) spent 144.8 s in
 the existing video VAE encoder, then 17.6 s denoise and 9.7 s decode.
 That encoder cost is not a Pika-sampler number.

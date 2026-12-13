@@ -1,0 +1,24 @@
+hip ref2va vision: 1/27
+hip ref2va vision: 10/27
+hip ref2va vision: 20/27
+hip ref2va vision: 27/27
+hip ref2va text: 1/50
+hip ref2va text: 10/50
+hip ref2va text: 20/50
+hip ref2va text: 30/50
+hip ref2va text: 40/50
+hip ref2va text: 50/50
+hip ref2va video vision: 1/27
+hip ref2va video vision: 10/27
+hip ref2va video vision: 20/27
+hip ref2va video vision: 27/27
+hip ref2va video text: 1/50
+hip ref2va video text: 10/50
+hip ref2va video text: 20/50
+hip ref2va video text: 30/50
+hip ref2va video text: 40/50
+hip ref2va video text: 50/50
+ref2va smoke: tokens=12 vision_tags=3 text_tags=9 mean_abs=2.333 nan=0 sdpa=50 submissions=51
+ref2va video: tokens=18 nan=0 sdpa=50
+ok: HIP Ref2VA image and video presentations produce mixed rows
+E2E 47.51 s
