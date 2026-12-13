@@ -20,7 +20,10 @@ cd "$ROOT"
 
 MODEL="${H3_MODEL:-/home/amd/HF-MODELS/MiniMax-H3}"
 ARCH="${HIP_ARCH:-gfx1151}"
-FOX_MD5="${H3_FOX_S2_MD5:-1731f95c4aa582597cf83d57f46b8f9e}"
+# 26ab2980… is the accepted gfx1151 fox-s2 md5 since the 2026-09-15 AdaLN fix
+# (docs/perf-runs/HALO_SOL_ATTN_2026-09-15.md); 1731f95c… was the v0.9.0 md5.
+# Re-confirmed on main a0e6ff3 (v0.21.0) on 2026-12-12.
+FOX_MD5="${H3_FOX_S2_MD5:-26ab2980c2fe10bd6d42483e7a902c36}"
 OUT="${H3_HALO_REGRESSION_OUT:-/tmp/h3-halo-regression-fox-s2.mp4}"
 JOBS="${JOBS:-$(nproc)}"
 
