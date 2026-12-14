@@ -53,6 +53,25 @@ is about a third faster on every canvas. VSA + TAEH3 gains least (3–8%):
 neither its sparse attention nor TAEH3 uses the changed kernels. Only
 gfx1201 was run.
 
+## Strix Halo (gfx1151) 1344×768 on v0.21.0 (2026-12-13)
+
+Same box and tree as the 480p block below. Process E2E in seconds, `H3_INT8_HOST=1`,
+`H3_DISK_CACHE=0`. Full table, PSNR against dense and md5s:
+[`perf-runs/HALO_2026-12-13.md`](perf-runs/HALO_2026-12-13.md).
+
+| path | 1344×768 · 5 s | 1344×768 · 15 s |
+|---|---:|---:|
+| dense | 7951.0 | 10284.8 |
+| `--token-reduction` | 4832.3 | 6340.4 |
+| `--fbc` | 1949.0 | 5729.5 |
+| `--sol-attn` | 5906.6 | 6789.4 |
+| FastH3 4-step | 863.4 | 4449.6 |
+| FastH3 + TAEH3 | 759.2 | 3919.4 |
+| VSA | 831.8 | 3384.2 |
+| VSA + TAEH3 | **567.2** | **3093.3** |
+| Pika 6-step | 1270.9 | 6642.1 |
+| Pika + TAEH3 | 1015.1 | 6133.0 |
+
 ## Strix Halo (gfx1151) on v0.21.0 (2026-12-12)
 
 First gfx1151 run since the R9700 / W7900 work: `a0e6ff3`, `make

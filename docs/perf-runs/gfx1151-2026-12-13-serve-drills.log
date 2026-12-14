@@ -1,0 +1,22 @@
+=== crash drill ===
+ok   crash: submit in-flight job
+ok   crash: job reached running before kill
+killed daemon with SIGKILL
+ok   crash: lost job is 404 after restart
+FAIL crash: error code JOB_LOST_AFTER_RESTART  ({'error': {'code': 'JOB_NOT_FOUND', 'message': 'No job with that ID'}})
+ok   crash: new job accepted after restart
+ok   crash: new job done
+ok   crash: new job md5 matches the CLI
+=== quota drill ===
+ok   quota: /v1/info reports the 1 MB limit
+ok   quota: first job done
+ok   quota: second job accepted
+ok   quota: second job done
+FAIL quota: used_bytes reflects the outputs (>0)
+ok   quota: usage is back under the limit after cleanup
+FAIL quota: oldest job's mp4 deleted  (/tmp/h3-serve-drills/quota/out/ax7en56y29jmzmojhpm87w8tf4w942m/ax7en56y29jmzmojhpm87w8tf4w942m.mp4)
+ok   quota: running or newest job's mp4 kept
+3 failure(s)
+  FAILED: crash: error code JOB_LOST_AFTER_RESTART
+  FAILED: quota: used_bytes reflects the outputs (>0)
+  FAILED: quota: oldest job's mp4 deleted
