@@ -49,6 +49,9 @@ int h3_gpu_is_m5(const h3_gpu *gpu);
 int h3_gpu_has_nax_mlp(const h3_gpu *gpu);
 int h3_gpu_has_int8_mlp(const h3_gpu *gpu);
 int h3_gpu_has_fp8_mlp(const h3_gpu *gpu);
+/* Whether the lossy adaptive step cache is on when H3_STEP_CACHE is unset:
+ * only on GPUs where its quality and speed were measured. */
+int h3_gpu_step_cache_default(const h3_gpu *gpu);
 
 h3_gpu_tensor *h3_gpu_tensor_new_f32(h3_gpu *gpu, size_t elements);
 h3_gpu_tensor *h3_gpu_tensor_new_bf16(h3_gpu *gpu, size_t elements);

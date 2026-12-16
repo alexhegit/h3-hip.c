@@ -1210,6 +1210,19 @@ int h3_gpu_has_fp8_mlp(const h3_gpu *gpu) {
     return 0;
 }
 
+int h3_gpu_step_cache_default(const h3_gpu *gpu) {
+    (void)gpu;
+    static int cached = -1;
+    if (cached < 0) {
+        hipDeviceProp_t props;
+        int device = 0;
+        cached = hipGetDevice(&device) == hipSuccess &&
+                 hipGetDeviceProperties(&props, device) == hipSuccess &&
+                 strncmp(props.gcnArchName, "gfx1151", 7) == 0;
+    }
+    return cached;
+}
+
 h3_gpu_tensor *h3_gpu_tensor_new_f32(h3_gpu *gpu, size_t elements) {
     return (h3_gpu_tensor *)h3_hip_tensor_new(gpu_ptr(gpu), NULL, elements,
                                             sizeof(float), H3_GPU_F32);

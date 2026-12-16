@@ -290,6 +290,7 @@ history. v0.9.x is Strix Halo only.
 | `--token-reduction` | ✅ opt-in; off by default; `H3_TOKEN_REDUCTION_SCHEDULE` for per-step control |
 | `--sol-attn` | ✅ opt-in **lossy** long SDPA on **Strix Halo + MI210 + MI300X** (measured) |
 | `--fbc` | ✅ opt-in **lossy** first-block cache on gfx1151 and gfx942 (measured). Best on 50-step reuse-1 clips; small on 15 s reuse-2. Not with `--token-reduction` |
+| `H3_STEP_CACHE` | ✅ adaptive step skip, slightly **lossy** (~37 dB). **Default on gfx1151** (`H3_STEP_CACHE=off` for every step), off on the other ISAs (not validated there). `--reuse 1` plans of 12+ steps. See [`docs/perf-runs/HALO_TELA_2026-12-14.md`](docs/perf-runs/HALO_TELA_2026-12-14.md) |
 | `--fasth3-lora` | ✅ opt-in dense 4-step LoRA. Measured on MI300X and gfx1151. Forces 999/749/500/250, 50 layers, `--reuse 1` |
 | `--pika-lora` / `--pika-ref-lora` | ✅ opt-in Pika H3 Flex. 6-step renoise, 50 layers, `--reuse 1`. Measured on MI300X. See [`docs/PIKA.md`](docs/PIKA.md) |
 | `--taeh3` | ✅ opt-in tiny video decoder. Tiled FP32 conv (`H3_TAEH3_NAIVE=1` restores the per-pixel kernel). Softer picture. Audio VAE unchanged |

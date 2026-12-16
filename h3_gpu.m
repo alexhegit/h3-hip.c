@@ -331,6 +331,11 @@ void h3_gpu_placement_stats(h3_gpu_placement *out) {
     if (out) memset(out, 0, sizeof(*out));
 }
 
+int h3_gpu_step_cache_default(const h3_gpu *gpu) {
+    (void)gpu;
+    return 0;
+}
+
 h3_gpu *h3_gpu_create(const char *shader_source_path,
                       char *error, size_t error_size) {
     @autoreleasepool {

@@ -82,9 +82,14 @@ Set `H3_MODEL=/path/to/MiniMax-H3` if weights are not at the Makefile default (`
   replace `--reuse`. Do not combine with `--token-reduction`, core reuse
   above 1, or `--ssd-streaming`. Strongest on 50-step reuse-1 clips;
   small on 15 s `--reuse 2`. See `docs/PERFORMANCE.md`.
-- `H3_STEP_CACHE=tea|taylor` is **lossy** adaptive step skipping (off by
- default; CPU Euler sampler; only `--reuse 1` plans of 12+ steps, other runs
- print that it is off and run unchanged). A step is
+- `H3_STEP_CACHE=tea|taylor` is **lossy** adaptive step skipping. **On by
+ default on gfx1151 only** (`tea`, prints a notice; `H3_STEP_CACHE=off` runs
+ every step); off by default on gfx90a, gfx942, gfx1100 and gfx120x, where
+ an explicit `tea` works but is not validated. CPU Euler sampler; only
+ `--reuse 1` plans of 12+ steps (the bare CLI default is one: 20 steps,
+ reuse 1). Other runs, and a default-on run with `H3_GPU_SAMPLER=1`, run
+ unchanged. `tools/halo_matrix.sh` pins `H3_STEP_CACHE=off` so its dense
+ rows stay dense. A step is
  skipped when the clean-sample estimate moved less than
  `H3_STEP_CACHE_THRESH` (0.10) for video and `H3_STEP_CACHE_AUDIO_THRESH`
  (0.15) for audio since the last evaluation; the first 24% and last 20% of

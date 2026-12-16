@@ -4,7 +4,9 @@
 #
 # Same canvases, prompts, seed 42 and adapters as the R9700 replay
 # (docs/perf-runs/R9700_2026-11-12.md). H3_DISK_CACHE=0 so every row encodes
-# its prompt like the ledgers. Each case writes
+# its prompt like the ledgers, and H3_STEP_CACHE=off so a dense row runs every
+# step on gfx1151 (where the step cache is on by default); a case can still
+# set H3_STEP_CACHE in its env field. Each case writes
 #   docs/perf-runs/gfx1151-$TAG-<canvas>-<case>.log   (--profile + /usr/bin/time)
 #   $OUTDIR/<canvas>-<case>.mp4
 # and one TSV row in docs/perf-runs/gfx1151-$TAG-matrix.tsv. A case whose log
@@ -149,7 +151,7 @@ for c in "${CASES[@]}"; do
     fi
     echo "=== $name: $(date '+%F %T') ==="
     # shellcheck disable=SC2086
-    env H3_DISK_CACHE=0 $envs_run /usr/bin/time -f 'E2E %e s' ./h3 --profile -d "$MODEL" \
+    env H3_DISK_CACHE=0 H3_STEP_CACHE=off $envs_run /usr/bin/time -f 'E2E %e s' ./h3 --profile -d "$MODEL" \
         -p "$prompt" $canvas --seed 42 $extra -o "$mp4" > "$log" 2>&1
     rc=$?
     md5=$(md5sum "$mp4" 2>/dev/null | awk '{print $1}')
