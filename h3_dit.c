@@ -4279,6 +4279,118 @@ int h3_dit_denoise(h3_dit *dit, float *video_latent, float *audio_latent,
     return ok;
 }
 
+enum { STEP_CACHE_OFF, STEP_CACHE_TEA, STEP_CACHE_TAYLOR };
+
+typedef struct {
+    int mode;
+    float video_threshold;
+    float audio_threshold; /* negative: audio does not gate a skip */
+    float alpha;
+    float warmup;
+    float cooldown;
+    int max_skips;
+} step_cache_config;
+
+static int env_float(const char *name, float fallback, float low, float high,
+                     float *value, char *error, size_t error_size) {
+    const char *text = getenv(name);
+    *value = fallback;
+    if (!text || !*text) return 1;
+    char *end = NULL;
+    float parsed = strtof(text, &end);
+    if (end == text || *end || !isfinite(parsed) || parsed < low ||
+        parsed > high) {
+        fail(error, error_size, "%s must be a number in [%g, %g]", name,
+             (double)low, (double)high);
+        return 0;
+    }
+    *value = parsed;
+    return 1;
+}
+
+static int parse_step_cache(step_cache_config *config, int steps,
+                            char *error, size_t error_size) {
+    memset(config, 0, sizeof(*config));
+    const char *mode = getenv("H3_STEP_CACHE");
+    if (!mode || !*mode || !strcmp(mode, "0") || !strcmp(mode, "off"))
+        return 1;
+    if (!strcmp(mode, "tea")) config->mode = STEP_CACHE_TEA;
+    else if (!strcmp(mode, "taylor")) config->mode = STEP_CACHE_TAYLOR;
+    else {
+        fail(error, error_size, "H3_STEP_CACHE must be off, tea, or taylor");
+        return 0;
+    }
+    /* Under 30 steps each step moves audio about twice as far as at 50: the
+     * 50-step audio bound never opens, and two held strides in a row let the
+     * audio drift, so short plans get a looser bound and single skips. */
+    int short_plan = steps < 30;
+    if (!env_float("H3_STEP_CACHE_THRESH", 0.10f, 0.0f, 10.0f,
+                   &config->video_threshold, error, error_size) ||
+        !env_float("H3_STEP_CACHE_AUDIO_THRESH", short_plan ? 0.20f : 0.15f,
+                   -1.0f, 10.0f, &config->audio_threshold,
+                   error, error_size) ||
+        !env_float("H3_STEP_CACHE_ALPHA", -0.15f, -1.0f, 1.0f,
+                   &config->alpha, error, error_size) ||
+        !env_float("H3_STEP_CACHE_WARMUP", 0.24f, 0.0f, 0.9f,
+                   &config->warmup, error, error_size) ||
+        !env_float("H3_STEP_CACHE_COOLDOWN", 0.20f, 0.0f, 0.9f,
+                   &config->cooldown, error, error_size))
+        return 0;
+    float max_skips = 2.0f;
+    if (!env_float("H3_STEP_CACHE_MAX_SKIPS", short_plan ? 1.0f : 2.0f,
+                   1.0f, 8.0f, &max_skips, error, error_size))
+        return 0;
+    config->max_skips = (int)max_skips;
+    return 1;
+}
+
+/* Dense head and tail steps fix layout and fine detail, and a run of skips is
+ * capped so every forecast stays anchored to a recent evaluation. */
+static int step_cache_may_skip(const step_cache_config *config, int step,
+                               int steps, int consecutive_skips,
+                               int have_metric, int have_previous,
+                               float video_change, float audio_change) {
+    if (config->mode == STEP_CACHE_OFF || steps < 12 || !have_metric ||
+        consecutive_skips >= config->max_skips) return 0;
+    int warmup = (int)lroundf(config->warmup * (float)steps);
+    int cooldown = (int)lroundf(config->cooldown * (float)steps);
+    if (step < warmup || step >= steps - cooldown) return 0;
+    if (config->mode == STEP_CACHE_TAYLOR && !have_previous) return 0;
+    if (video_change > config->video_threshold) return 0;
+    return config->audio_threshold < 0.0f ||
+           audio_change <= config->audio_threshold;
+}
+
+static void denoised_estimate(float *output, const float *latent,
+                              const float *velocity, size_t count,
+                              float sigma) {
+    for (size_t index = 0; index < count; index++)
+        output[index] = latent[index] + sigma * velocity[index];
+}
+
+static float relative_l1(const float *current, const float *previous,
+                         size_t count) {
+    double difference = 0.0, norm = 0.0;
+    for (size_t index = 0; index < count; index++) {
+        difference += fabs((double)current[index] - (double)previous[index]);
+        norm += fabs((double)previous[index]);
+    }
+    return norm > 0.0 ? (float)(difference / norm) : 0.0f;
+}
+
+static void forecast_velocity(float *velocity, const float *latent,
+                              const float *last, const float *previous,
+                              size_t count, float sigma, int taylor,
+                              float alpha) {
+    float last_weight = taylor ? 1.0f + alpha : 1.0f;
+    float previous_weight = taylor ? -alpha : 0.0f;
+    for (size_t index = 0; index < count; index++) {
+        float denoised = last_weight * last[index];
+        if (taylor) denoised += previous_weight * previous[index];
+        velocity[index] = (denoised - latent[index]) / sigma;
+    }
+}
+
 int h3_dit_denoise_euler_preview(
                          h3_dit *dit, float *video_latent,
                          float *audio_latent, int reuse_interval,
@@ -4292,7 +4404,21 @@ int h3_dit_denoise_euler_preview(
         fail(error, error_size, "invalid Euler denoising arguments");
         return 0;
     }
-    if (gpu_sampler_requested(dit))
+    step_cache_config step_cache;
+    if (!parse_step_cache(&step_cache, dit->sigmas.steps, error, error_size))
+        return 0;
+    /* A plan the cache cannot skip in runs exactly as without it, on the
+     * sampler it would have used (Pika keeps the GPU sampler). */
+    if (step_cache.mode != STEP_CACHE_OFF &&
+        (reuse_interval > 1 || dit->sigmas.steps < 12)) {
+        fprintf(stderr, "h3: H3_STEP_CACHE is off for this run (%s)\n",
+                reuse_interval > 1 ? "--reuse above 1 already skips steps"
+                                   : "fewer than 12 steps");
+        step_cache.mode = STEP_CACHE_OFF;
+    }
+    if (step_cache.mode != STEP_CACHE_OFF && gpu_sampler_requested(dit))
+        fprintf(stderr, "h3: H3_STEP_CACHE runs on the CPU Euler sampler\n");
+    if (step_cache.mode == STEP_CACHE_OFF && gpu_sampler_requested(dit))
         return denoise_euler_gpu(dit, video_latent, audio_latent,
                                  reuse_interval, progress, progress_opaque,
                                  preview, preview_opaque,
@@ -4357,6 +4483,35 @@ int h3_dit_denoise_euler_preview(
                 "h3: Pika H3 Flex re-noises the clean prediction; "
                 "fresh video noise then audio noise on the first 5 steps\n");
     }
+    int caching = step_cache.mode != STEP_CACHE_OFF;
+    float *denoised[2][2] = {{NULL, NULL}, {NULL, NULL}};
+    if (caching) {
+        for (int slot = 0; slot < 2; slot++) {
+            denoised[slot][0] = malloc(video_count * sizeof(float));
+            denoised[slot][1] = malloc(audio_count * sizeof(float));
+        }
+        if (!denoised[0][0] || !denoised[0][1] || !denoised[1][0] ||
+            !denoised[1][1]) {
+            fail(error, error_size, "out of memory allocating step cache");
+            for (int slot = 0; slot < 2; slot++) {
+                free(denoised[slot][0]);
+                free(denoised[slot][1]);
+            }
+            free(video_velocity);
+            free(audio_velocity);
+            free(last_video);
+            free(previous_video);
+            free(last_audio);
+            free(previous_audio);
+            free(pika_noise);
+            return 0;
+        }
+    }
+    int cache_last = 0;
+    int cache_have_last = 0, cache_have_previous = 0, cache_have_metric = 0;
+    int cache_consecutive = 0, cache_skipped = 0;
+    float cache_video_change = 0.0f, cache_audio_change = 0.0f;
+    int profile_cache = caching && getenv("H3_PROFILE") != NULL;
     int ok = 1;
     int last_evaluated = -1;
     int previous_evaluated = -1;
@@ -4367,7 +4522,58 @@ int h3_dit_denoise_euler_preview(
             break;
         }
         int evaluate = selected[step];
-        if (evaluate) {
+        if (caching && step_cache_may_skip(
+                &step_cache, step, dit->sigmas.steps, cache_consecutive,
+                cache_have_metric, cache_have_previous,
+                cache_video_change, cache_audio_change)) {
+            int taylor = step_cache.mode == STEP_CACHE_TAYLOR;
+            forecast_velocity(video_velocity, video_latent,
+                              denoised[cache_last][0],
+                              denoised[cache_last ^ 1][0], video_count,
+                              dit->sigmas.video[step], taylor,
+                              step_cache.alpha);
+            forecast_velocity(audio_velocity, audio_latent,
+                              denoised[cache_last][1],
+                              denoised[cache_last ^ 1][1], audio_count,
+                              dit->sigmas.audio[step], taylor,
+                              step_cache.alpha);
+            cache_consecutive++;
+            cache_skipped++;
+            if (profile_cache)
+                fprintf(stderr, "h3: step-cache step %d/%d skip\n", step,
+                        dit->sigmas.steps);
+        } else if (caching) {
+            ok = h3_dit_forward(dit, step, video_latent, audio_latent,
+                                video_velocity, audio_velocity,
+                                error, error_size);
+            if (ok) {
+                int slot = cache_have_last ? cache_last ^ 1 : cache_last;
+                denoised_estimate(denoised[slot][0], video_latent,
+                                  video_velocity, video_count,
+                                  dit->sigmas.video[step]);
+                denoised_estimate(denoised[slot][1], audio_latent,
+                                  audio_velocity, audio_count,
+                                  dit->sigmas.audio[step]);
+                if (cache_have_last) {
+                    cache_video_change = relative_l1(
+                        denoised[slot][0], denoised[cache_last][0],
+                        video_count);
+                    cache_audio_change = relative_l1(
+                        denoised[slot][1], denoised[cache_last][1],
+                        audio_count);
+                    cache_have_metric = 1;
+                    cache_have_previous = 1;
+                }
+                cache_last = slot;
+                cache_have_last = 1;
+                cache_consecutive = 0;
+                if (profile_cache)
+                    fprintf(stderr, "h3: step-cache step %d/%d full "
+                            "video %.4f audio %.4f\n", step,
+                            dit->sigmas.steps, cache_video_change,
+                            cache_audio_change);
+            }
+        } else if (evaluate) {
             ok = h3_dit_forward(dit, step, video_latent, audio_latent,
                                 video_velocity, audio_velocity,
                                 error, error_size);
@@ -4450,6 +4656,17 @@ int h3_dit_denoise_euler_preview(
     free(last_audio);
     free(previous_audio);
     free(pika_noise);
+    for (int slot = 0; slot < 2; slot++) {
+        free(denoised[slot][0]);
+        free(denoised[slot][1]);
+    }
+    if (caching && ok)
+        fprintf(stderr, "h3: step-cache %s: %d full, %d skipped "
+                "(threshold %.3f, audio %.3f, max %d in a row)\n",
+                step_cache.mode == STEP_CACHE_TAYLOR ? "taylor" : "tea",
+                dit->sigmas.steps - cache_skipped, cache_skipped,
+                (double)step_cache.video_threshold,
+                (double)step_cache.audio_threshold, step_cache.max_skips);
     h3_gpu_profile_mark(dit->gpu, "Euler denoise");
     return ok;
 }
