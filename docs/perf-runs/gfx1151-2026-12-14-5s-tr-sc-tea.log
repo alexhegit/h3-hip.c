@@ -1,0 +1,87 @@
+h3: --token-reduction is on: faster DiT, visible quality loss (off by default)
+tokenizer                    0/1   tokenizer                    1/1   
+text encoder                 0/50  text encoder                 1/50  text encoder                 2/50  text encoder                 3/50  text encoder                 4/50  text encoder                 5/50  text encoder                 6/50  text encoder                 7/50  text encoder                 8/50  text encoder                 9/50  text encoder                10/50  text encoder                11/50  text encoder                12/50  text encoder                13/50  text encoder                14/50  text encoder                15/50  text encoder                16/50  text encoder                17/50  text encoder                18/50  text encoder                19/50  text encoder                20/50  text encoder                21/50  text encoder                22/50  text encoder                23/50  text encoder                24/50  text encoder                25/50  text encoder                26/50  text encoder                27/50  text encoder                28/50  text encoder                29/50  text encoder                30/50  text encoder                31/50  text encoder                32/50  text encoder                33/50  text encoder                34/50  text encoder                35/50  text encoder                36/50  text encoder                37/50  text encoder                38/50  text encoder                39/50  text encoder                40/50  text encoder                41/50  text encoder                42/50  text encoder                43/50  text encoder                44/50  text encoder                45/50  text encoder                46/50  text encoder                47/50  text encoder                48/50  text encoder                49/50  text encoder                50/50  
+h3 profile: Qwen text encoder        total          wall=  25.321s encode=  0.538s wait=   3.684s root-gpu=  3.684s peak=  4.551GiB alloc= 46.870GiB submissions=51 direct=801 linear=350 conv=0 attention=50
+h3 profile: Qwen text encoder        op-classes     gpu-op=  4.176s linear=  3.611s sdpa=  0.007s conv=  0.000s other=  0.557s
+h3 profile: Qwen text encoder        weight-load    pin= 25.493s (46.870GiB,   1.84GiB/s) read=234.693s (46.860GiB,   0.20GiB/s) upload=  9.623s (46.860GiB,   4.87GiB/s) recycled= 93.5% pinned= 0.000GiB device=46.870GiB
+refine text                  0/1   refine text                  1/1   
+h3 profile: H3 DiT load stage refine text          1.071s live=  0.001GiB
+precompute AdaLN             1/50  precompute AdaLN             2/50  precompute AdaLN             3/50  precompute AdaLN             4/50  precompute AdaLN             5/50  precompute AdaLN             6/50  precompute AdaLN             7/50  precompute AdaLN             8/50  precompute AdaLN             9/50  precompute AdaLN            10/50  precompute AdaLN            11/50  precompute AdaLN            12/50  precompute AdaLN            13/50  precompute AdaLN            14/50  precompute AdaLN            15/50  precompute AdaLN            16/50  precompute AdaLN            17/50  precompute AdaLN            18/50  precompute AdaLN            19/50  precompute AdaLN            20/50  precompute AdaLN            21/50  precompute AdaLN            22/50  precompute AdaLN            23/50  precompute AdaLN            24/50  precompute AdaLN            25/50  precompute AdaLN            26/50  precompute AdaLN            27/50  precompute AdaLN            28/50  precompute AdaLN            29/50  precompute AdaLN            30/50  precompute AdaLN            31/50  precompute AdaLN            32/50  precompute AdaLN            33/50  precompute AdaLN            34/50  precompute AdaLN            35/50  precompute AdaLN            36/50  precompute AdaLN            37/50  precompute AdaLN            38/50  precompute AdaLN            39/50  precompute AdaLN            40/50  precompute AdaLN            41/50  precompute AdaLN            42/50  precompute AdaLN            43/50  precompute AdaLN            44/50  precompute AdaLN            45/50  precompute AdaLN            46/50  precompute AdaLN            47/50  precompute AdaLN            48/50  precompute AdaLN            49/50  precompute AdaLN            50/50  
+h3 profile: H3 DiT load stage AdaLN precompute    21.430s live=  0.895GiB
+h3 profile: H3 DiT load stage rope and maps        0.047s live=  0.906GiB
+load transformer core        1/50  load transformer core        2/50  load transformer core        3/50  load transformer core        4/50  load transformer core        5/50  load transformer core        6/50  load transformer core        7/50  load transformer core        8/50  load transformer core        9/50  load transformer core       10/50  load transformer core       11/50  load transformer core       12/50  load transformer core       13/50  load transformer core       14/50  load transformer core       15/50  load transformer core       16/50  load transformer core       17/50  load transformer core       18/50  load transformer core       19/50  load transformer core       20/50  load transformer core       21/50  load transformer core       22/50  load transformer core       23/50  load transformer core       24/50  load transformer core       25/50  load transformer core       26/50  load transformer core       27/50  load transformer core       28/50  load transformer core       29/50  load transformer core       30/50  load transformer core       31/50  load transformer core       32/50  load transformer core       33/50  load transformer core       34/50  load transformer core       35/50  load transformer core       36/50  load transformer core       37/50  load transformer core       38/50  load transformer core       39/50  load transformer core       40/50  load transformer core       41/50  load transformer core       42/50  load transformer core       43/50  load transformer core       44/50  load transformer core       45/50  load transformer core       46/50  load transformer core       47/50  load transformer core       48/50  load transformer core       49/50  load transformer core       50/50  
+h3 profile: H3 DiT core split   block-io= 23.411s quantize=  0.176s cached-blocks=0
+h3 profile: H3 DiT load stage transformer core    23.657s live= 18.867GiB
+h3 profile: H3 DiT load stage activations          0.002s live= 21.864GiB
+h3 profile: H3 DiT                   load           wall=  46.206s encode= 43.051s wait=   0.703s root-gpu=  0.703s peak= 21.864GiB alloc= 83.616GiB submissions=31 direct=288 linear=62 conv=0 attention=2
+h3 profile: H3 DiT                   op-classes     gpu-op=  3.613s linear=  3.269s sdpa=  0.000s conv=  0.000s other=  0.343s
+denoise                      0/50  h3: step-cache step 0/50 full video 0.0000 audio 0.0000
+denoise                      1/50  h3: step-cache step 1/50 full video 0.3647 audio 0.1948
+denoise                      2/50  h3: step-cache step 2/50 full video 0.2896 audio 0.2333
+denoise                      3/50  h3: step-cache step 3/50 full video 0.2522 audio 0.2288
+denoise                      4/50  h3: step-cache step 4/50 full video 0.2225 audio 0.3597
+denoise                      5/50  h3: step-cache step 5/50 full video 0.2182 audio 0.1290
+denoise                      6/50  h3: step-cache step 6/50 full video 0.2916 audio 0.1734
+denoise                      7/50  h3: step-cache step 7/50 full video 0.2417 audio 0.1756
+denoise                      8/50  h3: step-cache step 8/50 full video 0.2636 audio 0.1432
+denoise                      9/50  h3: step-cache step 9/50 full video 0.2351 audio 0.1423
+denoise                     10/50  h3: step-cache step 10/50 full video 0.4658 audio 0.3117
+denoise                     11/50  h3: step-cache step 11/50 full video 0.2688 audio 0.1203
+denoise                     12/50  h3: step-cache step 12/50 full video 0.2272 audio 0.1707
+denoise                     13/50  h3: step-cache step 13/50 full video 0.2229 audio 0.1339
+denoise                     14/50  h3: step-cache step 14/50 full video 0.2325 audio 0.1871
+denoise                     15/50  h3: step-cache step 15/50 full video 0.1908 audio 0.1496
+denoise                     16/50  h3: step-cache step 16/50 full video 0.1938 audio 0.1643
+denoise                     17/50  h3: step-cache step 17/50 full video 0.1776 audio 0.1358
+denoise                     18/50  h3: step-cache step 18/50 full video 0.1672 audio 0.1020
+denoise                     19/50  h3: step-cache step 19/50 full video 0.1574 audio 0.1360
+denoise                     20/50  h3: step-cache step 20/50 full video 0.1333 audio 0.1417
+denoise                     21/50  h3: step-cache step 21/50 full video 0.1180 audio 0.1771
+denoise                     22/50  h3: step-cache step 22/50 full video 0.0939 audio 0.1388
+denoise                     23/50  h3: step-cache step 23/50 skip
+denoise                     24/50  h3: step-cache step 24/50 skip
+denoise                     25/50  h3: step-cache step 25/50 full video 0.1298 audio 0.1970
+denoise                     26/50  h3: step-cache step 26/50 full video 0.0707 audio 0.1321
+denoise                     27/50  h3: step-cache step 27/50 skip
+denoise                     28/50  h3: step-cache step 28/50 skip
+denoise                     29/50  h3: step-cache step 29/50 full video 0.0983 audio 0.2022
+denoise                     30/50  h3: step-cache step 30/50 full video 0.0534 audio 0.0897
+denoise                     31/50  h3: step-cache step 31/50 skip
+denoise                     32/50  h3: step-cache step 32/50 skip
+denoise                     33/50  h3: step-cache step 33/50 full video 0.0702 audio 0.1412
+denoise                     34/50  h3: step-cache step 34/50 skip
+denoise                     35/50  h3: step-cache step 35/50 skip
+denoise                     36/50  h3: step-cache step 36/50 full video 0.0576 audio 0.1512
+denoise                     37/50  h3: step-cache step 37/50 full video 0.0338 audio 0.0574
+denoise                     38/50  h3: step-cache step 38/50 skip
+denoise                     39/50  h3: step-cache step 39/50 skip
+denoise                     40/50  h3: step-cache step 40/50 full video 0.0492 audio 0.1352
+denoise                     41/50  h3: step-cache step 41/50 full video 0.0298 audio 0.0529
+denoise                     42/50  h3: step-cache step 42/50 full video 0.0273 audio 0.0537
+denoise                     43/50  h3: step-cache step 43/50 full video 0.0251 audio 0.0496
+denoise                     44/50  h3: step-cache step 44/50 full video 0.0254 audio 0.0512
+denoise                     45/50  h3: step-cache step 45/50 full video 0.0242 audio 0.0497
+denoise                     46/50  h3: step-cache step 46/50 full video 0.0236 audio 0.0490
+denoise                     47/50  h3: step-cache step 47/50 full video 0.0240 audio 0.0456
+denoise                     48/50  h3: step-cache step 48/50 full video 0.0240 audio 0.0349
+denoise                     49/50  h3: step-cache step 49/50 full video 0.0253 audio 0.0254
+denoise                     50/50  
+h3: step-cache tea: 40 full, 10 skipped (threshold 0.100, audio 0.150)
+h3 profile: H3 DiT                   Euler denoise  wall= 856.623s encode=  0.406s wait= 855.657s root-gpu=855.657s peak= 21.864GiB alloc=  0.000GiB submissions=80 direct=20520 linear=0 conv=0 attention=2000
+h3 profile: H3 DiT                   op-classes     gpu-op=855.983s linear=489.687s sdpa=333.200s conv=  0.000s other= 33.096s
+h3 profile: H3 DiT                   total          wall= 902.875s encode= 43.457s wait= 856.361s root-gpu=856.361s peak= 21.864GiB alloc= 83.616GiB submissions=111 direct=20808 linear=62 conv=0 attention=2002
+h3 profile: H3 DiT                   weight-load    pin=  8.120s (83.616GiB,  10.30GiB/s) read=148.542s (61.728GiB,   0.42GiB/s) upload=  4.497s (61.728GiB,  13.73GiB/s) recycled= 96.0% pinned= 0.026GiB device=83.589GiB
+audio VAE                    0/7   audio VAE                    1/7   audio VAE                    2/7   audio VAE                    3/7   audio VAE                    4/7   audio VAE                    5/7   audio VAE                    6/7   audio VAE                    7/7   
+h3 profile: audio VAE decoder        total          wall=   1.432s encode=  0.004s wait=   1.218s root-gpu=  1.218s peak=  0.283GiB alloc=  0.815GiB submissions=16 direct=497 linear=0 conv=136 attention=0
+h3 profile: audio VAE decoder        op-classes     gpu-op=  1.220s linear=  0.000s sdpa=  0.000s conv=  1.063s other=  0.157s
+h3 profile: audio VAE decoder        weight-load    pin=  0.015s ( 0.815GiB,  52.80GiB/s) read=  0.017s ( 0.242GiB,  14.01GiB/s) upload=  0.160s ( 0.242GiB,   1.51GiB/s) recycled= 99.5% pinned= 0.000GiB device= 0.815GiB
+h3: video VAE tiles 4x2 at 272 pixels
+video VAE load               1/36  video VAE load               2/36  video VAE load               3/36  video VAE load               4/36  video VAE load               5/36  video VAE load               6/36  video VAE load               7/36  video VAE load               8/36  video VAE load               9/36  video VAE load              10/36  video VAE load              11/36  video VAE load              12/36  video VAE load              13/36  video VAE load              14/36  video VAE load              15/36  video VAE load              16/36  video VAE load              17/36  video VAE load              18/36  video VAE load              19/36  video VAE load              20/36  video VAE load              21/36  video VAE load              22/36  video VAE load              23/36  video VAE load              24/36  video VAE load              25/36  video VAE load              26/36  video VAE load              27/36  video VAE load              28/36  video VAE load              29/36  video VAE load              30/36  video VAE load              31/36  video VAE load              32/36  video VAE load              33/36  video VAE load              34/36  video VAE load              35/36  video VAE load              36/36  
+video VAE decode             1/7   video VAE decode             2/7   video VAE decode             3/7   video VAE decode             4/7   video VAE decode             5/7   video VAE decode             6/7   video VAE decode             7/7   
+h3 profile: video VAE decoder        total          wall=  64.950s encode=  1.471s wait=  62.266s root-gpu= 62.266s peak=  5.173GiB alloc= 13.957GiB submissions=56 direct=20552 linear=8120 conv=0 attention=2016
+h3 profile: video VAE decoder        op-classes     gpu-op= 63.648s linear= 53.817s sdpa=  5.860s conv=  0.000s other=  3.971s
+h3 profile: video VAE decoder        weight-load    pin=  0.198s (13.957GiB,  70.38GiB/s) read=  1.505s ( 9.028GiB,   6.00GiB/s) upload=  0.813s ( 9.028GiB,  11.10GiB/s) recycled= 98.6% pinned= 0.011GiB device=13.946GiB
+FFmpeg                       0/124 FFmpeg                     124/124 
+h3 perf: device-alloc=145.22GiB host-fallback=0.00GiB (0 tensors) disk-cache hit=0 miss=0
+h3: wrote /home/amd/Repo/h3-hip.c/outputs/halo-2026-12-14/5s-tr-sc-tea.mp4
+E2E 995.83 s

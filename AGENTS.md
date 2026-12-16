@@ -82,6 +82,29 @@ Set `H3_MODEL=/path/to/MiniMax-H3` if weights are not at the Makefile default (`
   replace `--reuse`. Do not combine with `--token-reduction`, core reuse
   above 1, or `--ssd-streaming`. Strongest on 50-step reuse-1 clips;
   small on 15 s `--reuse 2`. See `docs/PERFORMANCE.md`.
+- `H3_STEP_CACHE=tea|taylor` is **lossy** adaptive step skipping (off by
+ default; CPU Euler sampler; only `--reuse 1` plans of 12+ steps, other runs
+ print that it is off and run unchanged). A step is
+ skipped when the clean-sample estimate moved less than
+ `H3_STEP_CACHE_THRESH` (0.10) for video and `H3_STEP_CACHE_AUDIO_THRESH`
+ (0.15) for audio since the last evaluation; the first 24% and last 20% of
+ steps stay dense, at most 2 skips in a row. gfx1151 832×480 · 5 s: −15%
+ E2E at 37.6 dB with the defaults, −25% at 32.6 dB with 0.20/0.20, −18% on
+ top of `--token-reduction` at almost no further change; 1344×768 · 5 s:
+ −22% (7951 → 6197 s) at 37.2 dB. Under 30 steps each step moves audio
+ about twice as far, so the defaults become audio 0.20 and one skip in a
+ row: 864×480 · 15 s, 20 steps, `--reuse 1` is −9% (3552 → 3232 s) at
+ 37.8 dB, audio LSD 5.17 (the 50-step bounds skip nothing there). At the
+ `--reuse 2` budget it is +0.8 dB video but worse audio, so `--reuse 2`
+ stays the pick there. Threshold 0 is bit-identical to dense. See
+ `docs/perf-runs/HALO_TELA_2026-12-14.md`.
+- Every generation prints `h3 perf: device-alloc=… host-fallback=…
+ disk-cache hit=… miss=…` and an `h3 perf warn:` line when a device tensor
+ fell back to pinned host memory. `make check-kernels` gates register spills
+ and scratch against `tools/kernel_baseline.json` (gfx1151 baseline only;
+ run `tools/check_kernels.py --write-baseline kernels/*.o` on a known-good
+ build for another ISA). `tools/av_compare.py REF.mp4 OUT.mp4…` prints video
+ PSNR / SSIM and audio log-spectral distance.
 - On gfx12 the dense SDPA is an S^T/O^T WMMA kernel (P never touches LDS; bit-identical, about -20% SDPA). `H3_SDPA_WMMA_T=0` restores the previous kernel. `H3_SDPA_DUMP` + `make h3_sdpa_bench` time SDPA variants offline on captured inputs; see `docs/perf-runs/R9700_ANALYSIS_2026-11-07.md`.
 - `--sol-attn` / `H3_SOL_ATTN=1` is **lossy** long SDPA (off by default).
   Measured on gfx1151, gfx90a, and gfx942. gfx1151 uses a separate wave32

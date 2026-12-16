@@ -53,6 +53,25 @@ is about a third faster on every canvas. VSA + TAEH3 gains least (3–8%):
 neither its sparse attention nor TAEH3 uses the changed kernels. Only
 gfx1201 was run.
 
+## Strix Halo (gfx1151) adaptive step cache (2026-12-14, `halo-tela`)
+
+Opt-in, lossy `H3_STEP_CACHE=tea`: skips a step when the clean-sample
+estimate barely moved, with a separate audio threshold. 832×480 · 5 s,
+50 steps, E2E seconds, PSNR against dense. Method, all variants and what was
+tried and dropped: [`perf-runs/HALO_TELA_2026-12-14.md`](perf-runs/HALO_TELA_2026-12-14.md).
+
+| path | E2E s | vs dense | video PSNR / SSIM |
+|---|---:|---:|---|
+| dense | 1756.7 | 1.00× | reference |
+| `H3_STEP_CACHE=tea` | 1503.3 | 1.17× | 37.57 / 0.982 |
+| `tea`, thresholds 0.20 / 0.20 | 1311.5 | 1.34× | 32.59 / 0.964 |
+| `--reuse 2` | 980.3 | 1.79× | 19.85 / 0.758 |
+| `--token-reduction` + `tea` | 995.8 | 1.76× | 14.91 / 0.625 |
+| `--token-reduction` | 1220.0 | 1.44× | 14.90 / 0.624 |
+
+At 1344×768 · 5 s (`H3_INT8_HOST=1`) the defaults take dense from 7951.0 s
+to 6196.8 s (1.28×) at 37.21 dB / 0.980.
+
 ## Strix Halo (gfx1151) 1344×768 on v0.21.0 (2026-12-13)
 
 Same box and tree as the 480p block below. Process E2E in seconds, `H3_INT8_HOST=1`,
