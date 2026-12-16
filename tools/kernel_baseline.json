@@ -1,0 +1,194 @@
+{
+ "gfx1151": {
+  "_Z18h3_sdpa_f32_kernelPKfS0_S0_Pf12h3_sdpa_args": {
+   "private_segment_fixed_size": 2064,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 0
+  },
+  "_Z19h3_sdpa_bf16_kernelPKtS0_S0_Pt12h3_sdpa_args": {
+   "private_segment_fixed_size": 2064,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 0
+  },
+  "_Z25h3_linear_f32_wmma_kernelILi128ELi256ELi32ELi64ELi64ELi8EffLb0EEvPKT6_PKT5_PKfPf14h3_linear_args": {
+   "private_segment_fixed_size": 320,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 193
+  },
+  "_Z25h3_linear_f32_wmma_kernelILi128ELi256ELi64ELi64ELi64ELi8EffLb0EEvPKT6_PKT5_PKfPf14h3_linear_args": {
+   "private_segment_fixed_size": 732,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 193
+  },
+  "_Z25h3_linear_f32_wmma_kernelILi128ELi256ELi64ELi64ELi64ELi8EtfLb0EEvPKT6_PKT5_PKfPf14h3_linear_args": {
+   "private_segment_fixed_size": 640,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 170
+  },
+  "_Z25h3_linear_f32_wmma_kernelILi128ELi256ELi64ELi64ELi64ELi8EttLb0EEvPKT6_PKT5_PKfPf14h3_linear_args": {
+   "private_segment_fixed_size": 548,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 147
+  },
+  "_Z25h3_linear_f32_wmma_kernelILi256ELi128ELi32ELi64ELi64ELi8EffLb0EEvPKT6_PKT5_PKfPf14h3_linear_args": {
+   "private_segment_fixed_size": 316,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 184
+  },
+  "_Z25h3_linear_f32_wmma_kernelILi256ELi128ELi32ELi64ELi64ELi8EtfLb0EEvPKT6_PKT5_PKfPf14h3_linear_args": {
+   "private_segment_fixed_size": 420,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 322
+  },
+  "_Z25h3_linear_f32_wmma_kernelILi256ELi128ELi64ELi64ELi64ELi8EffLb0EEvPKT6_PKT5_PKfPf14h3_linear_args": {
+   "private_segment_fixed_size": 520,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 140
+  },
+  "_Z25h3_linear_f32_wmma_kernelILi256ELi128ELi64ELi64ELi64ELi8EtfLb0EEvPKT6_PKT5_PKfPf14h3_linear_args": {
+   "private_segment_fixed_size": 468,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 127
+  },
+  "_Z25h3_linear_f32_wmma_kernelILi256ELi128ELi64ELi64ELi64ELi8EttLb0EEvPKT6_PKT5_PKfPf14h3_linear_args": {
+   "private_segment_fixed_size": 312,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 94
+  },
+  "_Z25h3_sdpa_causal_f32_kernelPKfS0_S0_Pf19h3_sdpa_causal_args": {
+   "private_segment_fixed_size": 2064,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 0
+  },
+  "_Z29h3_sdpa_bf16_wmma_d128_kernelILj2ELj32ELb1EEvPKtS1_S1_Pt12h3_sdpa_args": {
+   "private_segment_fixed_size": 328,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 81
+  },
+  "_Z29h3_sdpa_bf16_wmma_d128_kernelILj32ELj32ELb1EEvPKtS1_S1_Pt12h3_sdpa_args": {
+   "private_segment_fixed_size": 28,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 6
+  },
+  "_Z29h3_sdpa_bf16_wmma_d128_kernelILj4ELj32ELb1EEvPKtS1_S1_Pt12h3_sdpa_args": {
+   "private_segment_fixed_size": 24,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 5
+  },
+  "_Z29h3_sdpa_bf16_wmma_d128_kernelILj4ELj64ELb0EEvPKtS1_S1_Pt12h3_sdpa_args": {
+   "private_segment_fixed_size": 12,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 2
+  },
+  "_Z29h3_sdpa_bf16_wmma_d128_kernelILj4ELj64ELb1EEvPKtS1_S1_Pt12h3_sdpa_args": {
+   "private_segment_fixed_size": 408,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 149
+  },
+  "_Z29h3_sdpa_bf16_wmma_d128_kernelILj8ELj64ELb0EEvPKtS1_S1_Pt12h3_sdpa_args": {
+   "private_segment_fixed_size": 12,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 2
+  },
+  "_Z29h3_sdpa_bf16_wmma_d128_kernelILj8ELj64ELb1EEvPKtS1_S1_Pt12h3_sdpa_args": {
+   "private_segment_fixed_size": 104,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 25
+  },
+  "_Z31h3_sdpa_bf16_wmma_d128_t_kernelILj2ELj32EEvPKtS1_S1_Pt12h3_sdpa_args": {
+   "private_segment_fixed_size": 460,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 192
+  },
+  "_Z31h3_sdpa_bf16_wmma_d128_t_kernelILj4ELj64EEvPKtS1_S1_Pt12h3_sdpa_args": {
+   "private_segment_fixed_size": 460,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 192
+  },
+  "_Z31h3_sdpa_bf16_wmma_d128_t_kernelILj8ELj64EEvPKtS1_S1_Pt12h3_sdpa_args": {
+   "private_segment_fixed_size": 48,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 11
+  },
+  "_Z33h3_sdpa_bf16_mfma_d128_sol_kernelILj4ELj64ELb0ELb1EEvPKtS1_S1_Pt12h3_sdpa_argsPKfS5_15h3_sdpa_sol_cfg": {
+   "private_segment_fixed_size": 24,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 5
+  },
+  "_Z33h3_sdpa_bf16_mfma_d128_sol_kernelILj4ELj64ELb1ELb1EEvPKtS1_S1_Pt12h3_sdpa_argsPKfS5_15h3_sdpa_sol_cfg": {
+   "private_segment_fixed_size": 28,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 6
+  },
+  "_Z33h3_sdpa_bf16_wmma_d128_sol_kernelILj2ELj32ELb1ELb0EEvPKtS1_S1_Pt12h3_sdpa_argsPKfS5_15h3_sdpa_sol_cfg": {
+   "private_segment_fixed_size": 8,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 1
+  },
+  "_Z33h3_sdpa_bf16_wmma_d128_sol_kernelILj2ELj32ELb1ELb1EEvPKtS1_S1_Pt12h3_sdpa_argsPKfS5_15h3_sdpa_sol_cfg": {
+   "private_segment_fixed_size": 16,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 3
+  },
+  "_Z33h3_sdpa_bf16_wmma_d128_sol_kernelILj4ELj32ELb1ELb0EEvPKtS1_S1_Pt12h3_sdpa_argsPKfS5_15h3_sdpa_sol_cfg": {
+   "private_segment_fixed_size": 8,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 1
+  },
+  "_Z33h3_sdpa_bf16_wmma_d128_sol_kernelILj4ELj32ELb1ELb1EEvPKtS1_S1_Pt12h3_sdpa_argsPKfS5_15h3_sdpa_sol_cfg": {
+   "private_segment_fixed_size": 20,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 4
+  },
+  "_Z33h3_sdpa_bf16_wmma_d128_sol_kernelILj4ELj64ELb1ELb0EEvPKtS1_S1_Pt12h3_sdpa_argsPKfS5_15h3_sdpa_sol_cfg": {
+   "private_segment_fixed_size": 20,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 4
+  },
+  "_Z33h3_sdpa_bf16_wmma_d128_sol_kernelILj4ELj64ELb1ELb1EEvPKtS1_S1_Pt12h3_sdpa_argsPKfS5_15h3_sdpa_sol_cfg": {
+   "private_segment_fixed_size": 268,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 130
+  },
+  "_Z33h3_sdpa_bf16_wmma_d128_sol_kernelILj8ELj64ELb1ELb0EEvPKtS1_S1_Pt12h3_sdpa_argsPKfS5_15h3_sdpa_sol_cfg": {
+   "private_segment_fixed_size": 20,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 4
+  },
+  "_Z33h3_sdpa_bf16_wmma_d128_sol_kernelILj8ELj64ELb1ELb1EEvPKtS1_S1_Pt12h3_sdpa_argsPKfS5_15h3_sdpa_sol_cfg": {
+   "private_segment_fixed_size": 28,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 6
+  },
+  "_Z33h3_sdpa_bf16_wmma_d128_t11_kernelILj2ELj32EEvPKtS1_S1_Pt12h3_sdpa_args": {
+   "private_segment_fixed_size": 268,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 66
+  },
+  "_Z33h3_sdpa_bf16_wmma_d128_t11_kernelILj4ELj64EEvPKtS1_S1_Pt12h3_sdpa_args": {
+   "private_segment_fixed_size": 344,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 91
+  },
+  "_Z33h3_sdpa_bf16_wmma_d128_t11_kernelILj8ELj64EEvPKtS1_S1_Pt12h3_sdpa_args": {
+   "private_segment_fixed_size": 44,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 10
+  },
+  "_Z36h3_linear_int8_f32_fused_t128_kernelILi0ELi32EEvPKfPKaS1_Pf14h3_linear_args": {
+   "private_segment_fixed_size": 12,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 2
+  },
+  "_ZN12_GLOBAL__N_123h3_vsa_fine_mfma_kernelEPKtS1_S1_S1_PKfPKhPKjPtjf": {
+   "private_segment_fixed_size": 284,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 118
+  },
+  "_ZN12_GLOBAL__N_123h3_vsa_fine_wmma_kernelEPKtS1_S1_S1_PKfPKhPKjPtjf": {
+   "private_segment_fixed_size": 32,
+   "sgpr_spill_count": 0,
+   "vgpr_spill_count": 7
+  }
+ }
+}

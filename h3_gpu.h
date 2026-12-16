@@ -32,6 +32,16 @@ typedef struct {
     double gpu_seconds;
 } h3_gpu_stats;
 
+/* Process-wide totals for buffers that asked for device memory: what landed
+ * there, and what fell back to page-locked host memory (read over the bus). */
+typedef struct {
+    uint64_t device_bytes;
+    uint64_t fallback_bytes;
+    uint64_t fallback_tensors;
+} h3_gpu_placement;
+
+void h3_gpu_placement_stats(h3_gpu_placement *out);
+
 h3_gpu *h3_gpu_create(const char *shader_source_path,
                       char *error, size_t error_size);
 void h3_gpu_free(h3_gpu *gpu);

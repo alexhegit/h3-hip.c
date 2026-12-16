@@ -1060,8 +1060,41 @@ static float *h3_extract_vision_pair(const float *pixels, int frames,
     return pair;
 }
 
+static h3_result *generate_impl(h3_ctx *ctx, const char *prompt,
+                                const h3_params *params);
+
 h3_result *h3_generate(h3_ctx *ctx, const char *prompt,
                        const h3_params *params) {
+    h3_gpu_placement before, after;
+    unsigned hits_before, misses_before, hits, misses;
+    h3_gpu_placement_stats(&before);
+    h3_disk_cache_counts(&hits_before, &misses_before);
+    h3_result *result = generate_impl(ctx, prompt, params);
+    if (!result) return NULL;
+    h3_gpu_placement_stats(&after);
+    h3_disk_cache_counts(&hits, &misses);
+    const double gib = 1073741824.0;
+    uint64_t fallback_bytes = after.fallback_bytes - before.fallback_bytes;
+    uint64_t fallback_tensors =
+        after.fallback_tensors - before.fallback_tensors;
+    fprintf(stderr,
+            "h3 perf: device-alloc=%.2fGiB host-fallback=%.2fGiB "
+            "(%" PRIu64 " tensors) disk-cache hit=%u miss=%u\n",
+            (double)(after.device_bytes - before.device_bytes) / gib,
+            (double)fallback_bytes / gib, fallback_tensors,
+            hits - hits_before, misses - misses_before);
+    if (fallback_tensors)
+        fprintf(stderr,
+                "h3 perf warn: %" PRIu64 " device tensors (%.2f GiB) did not "
+                "fit and live in pinned host memory, so kernels read them "
+                "over the bus; H3_HIP_MEMLOG=1 lists them, "
+                "H3_DEVICE_WEIGHT_RESERVE_GIB sets the headroom\n",
+                fallback_tensors, (double)fallback_bytes / gib);
+    return result;
+}
+
+static h3_result *generate_impl(h3_ctx *ctx, const char *prompt,
+                                const h3_params *params) {
     if (!ctx) return NULL;
     ctx->error[0] = '\0';
     if (!prompt || !*prompt) {

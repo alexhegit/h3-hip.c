@@ -403,10 +403,29 @@ static int write_exact(int descriptor, const void *data, size_t size) {
     return 1;
 }
 
+static unsigned disk_cache_hits, disk_cache_misses;
+
+void h3_disk_cache_counts(unsigned *hits, unsigned *misses) {
+    if (hits) *hits = __atomic_load_n(&disk_cache_hits, __ATOMIC_RELAXED);
+    if (misses)
+        *misses = __atomic_load_n(&disk_cache_misses, __ATOMIC_RELAXED);
+}
+
+static int disk_cache_read(const h3_disk_key *key, void **payload,
+                           size_t *size);
+
 int h3_disk_cache_load(const h3_disk_key *key, void **payload, size_t *size) {
     *payload = NULL;
     *size = 0;
     if (!key || key->failed || !key->text) return 0;
+    int hit = disk_cache_read(key, payload, size);
+    __atomic_fetch_add(hit ? &disk_cache_hits : &disk_cache_misses, 1,
+                       __ATOMIC_RELAXED);
+    return hit;
+}
+
+static int disk_cache_read(const h3_disk_key *key, void **payload,
+                           size_t *size) {
     char path[PATH_MAX];
     if (!entry_path(key, path, sizeof(path))) return 0;
     int descriptor = open(path, O_RDONLY | O_CLOEXEC);
