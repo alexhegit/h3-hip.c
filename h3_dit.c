@@ -4283,6 +4283,7 @@ enum { STEP_CACHE_OFF, STEP_CACHE_TEA, STEP_CACHE_TAYLOR };
 
 typedef struct {
     int mode;
+    int explicit_mode; /* H3_STEP_CACHE was set, not the GPU default */
     float video_threshold;
     float audio_threshold; /* negative: audio does not gate a skip */
     float alpha;
@@ -4309,11 +4310,12 @@ static int env_float(const char *name, float fallback, float low, float high,
 }
 
 static int parse_step_cache(step_cache_config *config, int steps,
-                            char *error, size_t error_size) {
+                            int default_on, char *error, size_t error_size) {
     memset(config, 0, sizeof(*config));
     const char *mode = getenv("H3_STEP_CACHE");
-    if (!mode || !*mode || !strcmp(mode, "0") || !strcmp(mode, "off"))
-        return 1;
+    config->explicit_mode = mode && *mode;
+    if (!config->explicit_mode) mode = default_on ? "tea" : "off";
+    if (!strcmp(mode, "0") || !strcmp(mode, "off")) return 1;
     if (!strcmp(mode, "tea")) config->mode = STEP_CACHE_TEA;
     else if (!strcmp(mode, "taylor")) config->mode = STEP_CACHE_TAYLOR;
     else {
@@ -4405,17 +4407,29 @@ int h3_dit_denoise_euler_preview(
         return 0;
     }
     step_cache_config step_cache;
-    if (!parse_step_cache(&step_cache, dit->sigmas.steps, error, error_size))
+    int cache_default = h3_gpu_step_cache_default(dit->gpu);
+    if (!parse_step_cache(&step_cache, dit->sigmas.steps, cache_default,
+                          error, error_size))
         return 0;
     /* A plan the cache cannot skip in runs exactly as without it, on the
-     * sampler it would have used (Pika keeps the GPU sampler). */
+     * sampler it would have used (Pika keeps the GPU sampler). Only an
+     * explicit H3_STEP_CACHE moves a GPU-sampler run to the CPU sampler. */
     if (step_cache.mode != STEP_CACHE_OFF &&
-        (reuse_interval > 1 || dit->sigmas.steps < 12)) {
-        fprintf(stderr, "h3: H3_STEP_CACHE is off for this run (%s)\n",
-                reuse_interval > 1 ? "--reuse above 1 already skips steps"
-                                   : "fewer than 12 steps");
+        (reuse_interval > 1 || dit->sigmas.steps < 12 ||
+         (!step_cache.explicit_mode && gpu_sampler_requested(dit)))) {
+        if (step_cache.explicit_mode)
+            fprintf(stderr, "h3: H3_STEP_CACHE is off for this run (%s)\n",
+                    reuse_interval > 1 ? "--reuse above 1 already skips steps"
+                                       : "fewer than 12 steps");
         step_cache.mode = STEP_CACHE_OFF;
     }
+    if (step_cache.mode != STEP_CACHE_OFF && !step_cache.explicit_mode)
+        fprintf(stderr, "h3: step cache is on by default on this GPU (lossy, "
+                "about 37 dB against every-step dense; H3_STEP_CACHE=off "
+                "runs every step)\n");
+    if (step_cache.mode != STEP_CACHE_OFF && !cache_default)
+        fprintf(stderr, "h3: H3_STEP_CACHE is only validated on gfx1151 so "
+                "far\n");
     if (step_cache.mode != STEP_CACHE_OFF && gpu_sampler_requested(dit))
         fprintf(stderr, "h3: H3_STEP_CACHE runs on the CPU Euler sampler\n");
     if (step_cache.mode == STEP_CACHE_OFF && gpu_sampler_requested(dit))

@@ -55,8 +55,10 @@ gfx1201 was run.
 
 ## Strix Halo (gfx1151) adaptive step cache (2026-12-14, `halo-tela`)
 
-Opt-in, lossy `H3_STEP_CACHE=tea`: skips a step when the clean-sample
-estimate barely moved, with a separate audio threshold. 832×480 · 5 s,
+Lossy `H3_STEP_CACHE=tea`: skips a step when the clean-sample estimate
+barely moved, with a separate audio threshold. On by default on gfx1151
+since 2026-12-16 (off elsewhere); dense rows on gfx1151 now need
+`H3_STEP_CACHE=off`, which `tools/halo_matrix.sh` sets. 832×480 · 5 s,
 50 steps, E2E seconds, PSNR against dense. Method, all variants and what was
 tried and dropped: [`perf-runs/HALO_TELA_2026-12-14.md`](perf-runs/HALO_TELA_2026-12-14.md).
 
