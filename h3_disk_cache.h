@@ -42,6 +42,9 @@ void h3_disk_key_free(h3_disk_key *key);
 /* On a hit, *payload is a malloc'd copy the caller frees. Returns 0 on a
  * miss, a disabled cache, or a failed key. */
 int h3_disk_cache_load(const h3_disk_key *key, void **payload, size_t *size);
+/* Lookups since process start that reached the cache (a disabled cache or a
+ * key that failed to build counts as neither). */
+void h3_disk_cache_counts(unsigned *hits, unsigned *misses);
 /* Write the parts back to back as one entry. Failures are silent: the cache
  * is an optimisation, so a full disk must not fail a generation. */
 void h3_disk_cache_store(const h3_disk_key *key, const void *const *parts,

@@ -325,6 +325,12 @@ static int h3_gpu_dispatch_rows(H3GPU *gpu, NSString *name, uint32_t rows,
     return 1;
 }
 
+/* Metal buffers live in unified memory; there is no device placement that a
+ * buffer could miss. */
+void h3_gpu_placement_stats(h3_gpu_placement *out) {
+    if (out) memset(out, 0, sizeof(*out));
+}
+
 h3_gpu *h3_gpu_create(const char *shader_source_path,
                       char *error, size_t error_size) {
     @autoreleasepool {

@@ -106,7 +106,7 @@ DAEMON_OBJ := $(DAEMON_C:.c=.o)
 CLI_OBJ := main.o h3_cli.o linenoise.o $(DAEMON_OBJ)
 
 .PHONY: all test parity real-parity clean hip-smoke hip-test hip-test-strict \
-	hip-functional halo-regression serve-regression
+	hip-functional halo-regression serve-regression check-kernels
 
 all: h3 libh3.a
 
@@ -124,6 +124,9 @@ h3_hip_bf16_tests: tests/test_hip_bf16.o $(LIB_GPU)
 	$(HIPCC) -o $@ $^ $(LDLIBS)
 
 h3_hip_smoke: tests/test_hip_smoke.o $(LIB_GPU)
+	$(HIPCC) -o $@ $^ $(LDLIBS)
+
+h3_hip_placement_smoke: tests/test_hip_placement.o $(LIB_GPU)
 	$(HIPCC) -o $@ $^ $(LDLIBS)
 
 h3_sdpa_bench: tools/sdpa_bench.o $(LIB_GPU)
@@ -231,11 +234,12 @@ h3_hip_vae_zero: tests/test_hip_vae_zero.o $(LIB_OBJ)
 
 test: hip-test
 
-hip-test: h3_tests h3_hip_smoke h3_hip_bf16_tests h3_tokenizer_tests \
-	h3_audio_gpu_tests h3_av_mux_test
+hip-test: h3_tests h3_hip_smoke h3_hip_placement_smoke h3_hip_bf16_tests \
+	h3_tokenizer_tests h3_audio_gpu_tests h3_av_mux_test
 	./h3_tests
 	./h3_hip_smoke
 	H3_DEVICE_WEIGHTS=0 ./h3_hip_smoke
+	./h3_hip_placement_smoke
 	./h3_hip_bf16_tests
 	@if test -f "$(H3_MODEL)/FL2VA/tokenizer/tokenizer.json"; then \
 		./h3_tokenizer_tests "$(H3_MODEL)/FL2VA/tokenizer/tokenizer.json"; \
@@ -259,6 +263,10 @@ halo-regression:
 
 serve-regression:
 	HIP_ARCH=$(HIP_ARCH) H3_MODEL="$(H3_MODEL)" ./tools/serve_regression.sh
+
+check-kernels: kernels/h3_kernels.o kernels/h3_kernels_extra.o \
+	kernels/h3_kernels_taeh3.o kernels/h3_kernels_vsa.o
+	python3 tools/check_kernels.py --strict $^
 
 hip-functional: h3_hip_encoder_roundtrip h3_hip_audio_smoke h3_hip_vision_smoke \
 	h3_hip_text_smoke h3_hip_multimodal_smoke h3_hip_ref2va_smoke
@@ -402,7 +410,7 @@ linenoise.o: CFLAGS += -Wno-conversion -Wno-variadic-macro-arguments-omitted
 -include $(wildcard *.d tests/*.d backends/*.d kernels/*.d)
 
 clean:
-	rm -f h3 h3_tests h3_hip_smoke h3_hip_bf16_tests h3_sdpa_bench h3_hip_real_dit_smoke h3_metal_tests h3_bf16_tests h3_tokenizer_tests \
+	rm -f h3 h3_tests h3_hip_smoke h3_hip_placement_smoke h3_hip_bf16_tests h3_sdpa_bench h3_hip_real_dit_smoke h3_metal_tests h3_bf16_tests h3_tokenizer_tests \
 		h3_text_tests h3_real_prompt_test h3_real_dit_block_test \
 		h3_audio_gpu_tests h3_real_audio_vae_test h3_real_audio_encoder_test \
 		h3_av_mux_test \

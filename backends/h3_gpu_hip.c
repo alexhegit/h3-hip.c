@@ -272,6 +272,20 @@ static size_t h3_hip_load_upload_bytes;
  * of a phase still page-locks host memory rather than using the carveout. */
 static size_t h3_hip_load_pinned_bytes;
 static size_t h3_hip_load_device_bytes;
+/* Never reset, unlike the load counters above: h3_generate diffs them. */
+static uint64_t h3_hip_placement_device_bytes;
+static uint64_t h3_hip_placement_fallback_bytes;
+static uint64_t h3_hip_placement_fallback_tensors;
+
+void h3_gpu_placement_stats(h3_gpu_placement *out) {
+    if (!out) return;
+    out->device_bytes = __atomic_load_n(&h3_hip_placement_device_bytes,
+                                        __ATOMIC_RELAXED);
+    out->fallback_bytes = __atomic_load_n(&h3_hip_placement_fallback_bytes,
+                                          __ATOMIC_RELAXED);
+    out->fallback_tensors = __atomic_load_n(
+        &h3_hip_placement_fallback_tensors, __ATOMIC_RELAXED);
+}
 static pthread_mutex_t h3_hip_load_lock = PTHREAD_MUTEX_INITIALIZER;
 
 static void h3_hip_load_account(double *slot, size_t *counter, double seconds,
@@ -926,6 +940,8 @@ static struct h3_gpu_tensor *h3_hip_tensor_new_ex(struct h3_gpu *gpu,
         h3_hip_device_weight_fits(request) &&
         hipMalloc(&tensor->data, request) == hipSuccess) {
         tensor->device = 1;
+        __atomic_fetch_add(&h3_hip_placement_device_bytes, (uint64_t)request,
+                           __ATOMIC_RELAXED);
         /* hipHostMalloc hands back zeroed pages and callers depend on it;
          * hipMalloc does not, so match it explicitly when nobody is going to
          * overwrite the buffer first. */
@@ -941,6 +957,12 @@ static struct h3_gpu_tensor *h3_hip_tensor_new_ex(struct h3_gpu *gpu,
             }
         }
     } else {
+        if (weight && h3_hip_device_weights()) {
+            __atomic_fetch_add(&h3_hip_placement_fallback_bytes,
+                               (uint64_t)request, __ATOMIC_RELAXED);
+            __atomic_fetch_add(&h3_hip_placement_fallback_tensors, 1,
+                               __ATOMIC_RELAXED);
+        }
         if (weight && h3_hip_env_on("H3_HIP_MEMLOG")) {
             size_t free_bytes = 0, total_bytes = 0;
             (void)hipMemGetInfo(&free_bytes, &total_bytes);
