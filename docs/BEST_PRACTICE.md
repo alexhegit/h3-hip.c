@@ -30,6 +30,9 @@ H3_INT8_VAE=1 H3_TOKEN_REDUCTION=1 H3_GPU_SAMPLER=1 ./h3 ...
 | `H3_FBC` | `0` | First-block cache (`--fbc`); **off** = full DiT every evaluated step |
 | `H3_FBC_REL` | `0.15` | Accumulated block-0 relative L2 under which later blocks are skipped |
 | `H3_FBC_HEAD` / `H3_FBC_TAIL` | `2` / `2` | Leading and trailing steps that always run the full DiT |
+| `H3_STEP_CACHE` | `off` | Lossy adaptive step skip, `tea` or `taylor`; `--reuse 1` plans of 12+ steps only (−15% to −22% at ~37 dB on 50-step 5 s) |
+| `H3_STEP_CACHE_THRESH` / `_AUDIO_THRESH` | `0.10` / `0.15` (`0.20` under 30 steps) | Clean-sample change, video / audio, under which the next step is skipped |
+| `H3_STEP_CACHE_MAX_SKIPS` | `2` (`1` under 30 steps) | Skipped steps in a row |
 | `H3_GPU_SAMPLER` | `0` | GPU Euler sampler (reduces latency) |
 | `H3_VAE_TILE_PIXELS` | `480` | VAE tile size (256–512) |
 | `H3_DISK_CACHE` | `1` | Exact disk cache of prompt embeddings and the AdaLN schedule; `0` disables |
