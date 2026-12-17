@@ -231,6 +231,9 @@ H3_INT8_VAE=1 H3_TOKEN_REDUCTION=1 ./h3 ...
 - **FP8 not available**: falls back to INT8 with warning
 - **GPU sampler NOT recommended**: no benefit on RDNA
 - **I/O bound**: E2E dominated by weight loading (~107 GiB)
+- **Step cache on by default** for `--reuse 1` plans of 12+ steps (see
+  [Adaptive Step Cache](#adaptive-step-cache-h3_step_cache));
+  `H3_STEP_CACHE=off` for every-step dense
 
 ## Token Reduction Schedule
 
@@ -285,6 +288,59 @@ H3_TOKEN_REDUCTION_SCHEDULE="0:4:50,10:4:45,20:4:30" \
 | TR 4:30 | 111.0 s | **149 s** | ~20 dB | −13 dB | good |
 | reuse=3 + TR (`fox-15s-fast.sh`) | 80.1 s | **118 s** | ~15 dB | −18 dB | preview |
 
+## Adaptive Step Cache (`H3_STEP_CACHE`)
+
+After each evaluated step the sampler checks how far its estimate of the
+final clean frame moved since the last evaluation, for video and audio
+separately. When both barely moved, it skips the next DiT pass and reuses
+that estimate. The first 24% and last 20% of the steps always run in full.
+
+**On by default on gfx1151** (`tea`, with a notice at the start of the run).
+`H3_STEP_CACHE=off` runs every step; off by default on every other GPU.
+Numbers below are gfx1151, against every-step dense of the same plan.
+
+**Strengths**
+
+- Speed at almost no visible cost on 50-step plans: 832×480 · 5 s is 14%
+  faster and 1344×768 · 5 s 22% faster, both about 37 dB (gold:
+  indistinguishable from the reference). The higher the resolution, the more
+  each skipped step saves.
+- Fills the gap between dense and the lossy speedups, which sit at 20 dB or
+  below. `H3_STEP_CACHE_THRESH=0.20 H3_STEP_CACHE_AUDIO_THRESH=0.20` goes to
+  25% faster at 32.6 dB.
+- Stacks with `--token-reduction`: another 18% off TR with almost no further
+  change to the picture.
+- Decides per run from what the clip is doing, with a separate audio check
+  (mid-run, audio often keeps moving after the picture has settled).
+- Safe to leave on: threshold 0 is bit-identical to dense, output is
+  deterministic, no extra weights, and other GPUs and the fast paths are
+  untouched.
+
+**Limits**
+
+- Bounded gain: with the dense head and tail and at most two skips in a row,
+  a 50-step plan can skip at most 19 steps, about 1.6× on denoise in theory.
+  `--reuse 2` (44% faster) and FastH3 / VSA (9–14× at 1344×768) go much
+  further, at a real quality cost.
+- Only `--reuse 1` plans of 12+ steps. The 15 s presets (`--reuse 2`) and the
+  4–6 step FastH3 / VSA / Pika schedules run unchanged. The bare CLI default
+  (20 steps, short clip) skips about one step: ~5% off denoise.
+- Short plans gain less: a 20-step 15 s plan with `--reuse 1` is 9% faster
+  (37.8 dB) and its audio drifts more (log-spectral distance 5.2 dB against
+  3.7–4.5 dB at 50 steps).
+- At the `--reuse 2` budget (26 of 50 evaluations) it is slightly better on
+  video but worse on audio, so use `--reuse 2` there.
+- CPU Euler sampler only (an explicit `H3_STEP_CACHE` with
+  `H3_GPU_SAMPLER=1` uses the CPU sampler). Validated on gfx1151 only, with
+  thresholds calibrated on a few prompts.
+- On gfx1151 the default output is no longer every-step dense: set
+  `H3_STEP_CACHE=off` for dense reference runs (`tools/halo_matrix.sh` does).
+
+**Use it** for 50-step, high-resolution, quality-first renders. **Turn it
+off** for dense references; for large speedups use `--reuse 2`,
+`--token-reduction` or FastH3. Results:
+[`perf-runs/HALO_TELA_2026-12-14.md`](perf-runs/HALO_TELA_2026-12-14.md).
+
 ## Trade-off Summary
 
 | Setting | Speed | Quality (PSNR) | Label | VRAM |
@@ -297,6 +353,7 @@ H3_TOKEN_REDUCTION_SCHEDULE="0:4:50,10:4:45,20:4:30" \
 | reuse=3 + TR 4:45 | −65% | ~15 dB | preview | Lower |
 | INT8 VAE | Same | Same | — | −61% VAE |
 | GPU Sampler | Lower latency | Same | — | Same |
+| Step cache `tea` (gfx1151 default, 50 steps) | −14% to −22% | ~37 dB vs every-step dense | gold | Same |
 
 ## Performance Tuning
 
